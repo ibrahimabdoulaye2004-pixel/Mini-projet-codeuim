@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Portfolio</title>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<style>
+		:root{
+			/* Palette verte claire */
+			--main:#6BCB77; /* vert clair */
+			--secondary:#2F8F46; /* vert foncé */
+			--accent:#A3E635; /* vert vif / jaune */
+			--bg:#F0FFF4; /* fond très pâle */
+			--text:#1B4332; /* texte foncé */
+			--muted:#4B6B57; /* texte secondaire */
+			--card-bg: rgba(255,255,255,0.85);
+			--glass: rgba(255,255,255,0.6);
+			--radius:14px; --transition:300ms cubic-bezier(.2,.9,.3,1);
+		}
+		*{box-sizing:border-box}
+		html,body{height:100%;margin:0;font-family:'Inter',system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;color:var(--text);background-color:var(--bg)}
+		body{
+			background:linear-gradient(180deg, var(--bg), #e9f9ea);
+			-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+		}
+		.container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px}
+		.hero{max-width:960px;width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(243,255,244,0.7));border-radius:18px;padding:48px;backdrop-filter:blur(6px);box-shadow:0 10px 40px rgba(47,143,70,0.12);text-align:center}
+		h1{font-size:clamp(28px,4vw,48px);margin:0 0 16px;letter-spacing:-0.02em}
+		p.lead{color:var(--muted);font-size:clamp(14px,1.4vw,18px);line-height:1.6;margin:0 auto 28px;max-width:62%}
+
+		/* Buttons */
+		.actions{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+		.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;border:0;cursor:pointer;font-weight:600;color:var(--text);background:transparent;backdrop-filter:blur(4px);transition:transform var(--transition),background var(--transition),box-shadow var(--transition);box-shadow:0 6px 18px rgba(27,67,50,0.06)}
+		.btn .icon{width:18px;text-align:center}
+		.primary{background:linear-gradient(90deg,var(--main),var(--secondary));color:#fff;box-shadow:0 10px 30px rgba(43,139,70,0.12)}
+		.accent{background:linear-gradient(90deg,var(--accent),#c9f771);color:#07321a}
+		.ghost{background:transparent;border:1px solid rgba(27,67,50,0.12);color:var(--secondary)}
+		.btn:hover{transform:translateY(-6px) scale(1.02)}
+		.btn:active{transform:translateY(-2px) scale(.99);box-shadow:0 6px 20px rgba(27,67,50,0.12)}
+
+		/* Sections */
+		section.content{margin-top:28px;padding:24px;border-radius:12px;background:var(--card-bg);display:none;opacity:0;transform:translateY(10px);transition:opacity 420ms ease,transform 420ms ease;color:var(--text)}
+		section.content.show{display:block;opacity:1;transform:translateY(0)}
+		.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:start}
+		.card{background:rgba(255,255,255,0.02);padding:18px;border-radius:12px}
+
+		/* Contact form */
+		form.contact{display:grid;gap:10px;max-width:700px;margin:0 auto}
+		input,textarea{padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;resize:vertical}
+		button[type=submit]{justify-self:start}
+
+		/* Animations */
+		.fade-in{animation:fadeInUp 700ms var(--transition) both}
+		@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+		/* Responsive: stack buttons on small screens */
+		@media (max-width:640px){
+			.hero{padding:28px}
+			p.lead{max-width:100%}
+			.actions{flex-direction:column}
+			.btn{width:100%;justify-content:center}
+		}
+
+		/* Projects gallery styles */
+		.project-grid{display:grid;gap:18px;grid-template-columns:repeat(3,1fr);align-items:stretch;margin-top:12px}
+		.project-card{background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(246,255,247,0.9));border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(47,143,70,0.08);display:flex;flex-direction:column}
+		.project-card img{width:100%;height:180px;object-fit:cover;transition:transform 380ms ease}
+		.project-card .meta{padding:12px}
+		.project-card .title{font-weight:700;margin:0;color:var(--text)}
+		.project-card:hover img{transform:scale(1.06)}
+		.project-card .overlay{position:relative}
+		.project-card .hover-label{position:absolute;left:12px;bottom:12px;background:linear-gradient(90deg,rgba(43,139,70,0.9),rgba(43,139,70,0.6));padding:8px 10px;border-radius:8px;color:#fff;font-weight:600;opacity:0;transform:translateY(6px);transition:opacity 260ms ease,transform 260ms ease}
+		.project-card:hover .hover-label{opacity:1;transform:translateY(0)}
+
+		@media (max-width:1000px){.project-grid{grid-template-columns:repeat(2,1fr)}}
+		@media (max-width:640px){.project-grid{grid-template-columns:1fr}.project-card img{height:220px}}
+
+		/* micro feedback */
+		.btn.clicked{transform:scale(.98);box-shadow:0 8px 18px rgba(43,139,70,0.12)}
+		footer{opacity:.8;margin-top:18px;font-size:13px;color:var(--muted)}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<main class="hero fade-in" role="main">
+			<h1>Bienvenue sur mon portfolio</h1>
+			<p class="lead">Je suis une passionée par l'agro-alimentaire et la trasformation des produits agricoles locaux.</p>
+
+			<div class="actions" role="toolbar" aria-label="Actions principales">
+				<button class="btn primary" data-target="projects"><span class="icon"><i class="fa-solid fa-briefcase"></i></span>Voir mes projets</button>
+				<button class="btn ghost" data-target="about"><span class="icon"><i class="fa-solid fa-user"></i></span> propos de moi</button>
+				<button class="btn accent" data-target="contact"><span class="icon"><i class="fa-solid fa-envelope"></i></span>Me contacter</button>
+			</div>
+
+			<section id="projects" class="content" aria-hidden="true">
+				<h2>Projets récents</h2>
+				<!-- gallery will be injected dynamically -->
+				<div id="projectGallery" class="project-grid" aria-live="polite"></div>
+			</section>
+
+			<section id="about" class="content" aria-hidden="true">
+				<h2>À propos</h2>
+				<p>Passionné par l'agronomie, je maîtrise HTML, CSS, </p>
+				<div class="grid" style="margin-top:12px">
+					<div class="card"><strong>Compétences</strong><p>Fabrication des jus naturels, production des sirops, conservation des légumes, séchage des fruits </p></div>
+					<div class="card"><strong>Outils</strong><p>Planche à découper, bouteilles, plateau de séchage</p></div>
+				</div>
+			</section>
+
+			<section id="contact" class="content" aria-hidden="true">
+				<h2>Contact</h2>
+				<form class="contact" id="contactForm">
+					<input type="text" name="name" placeholder="Votre nom" required>
+					<input type="email" name="email" placeholder="Votre email" required>
+					<textarea name="message" rows="5" placeholder="Votre message" required></textarea>
+					<button class="btn primary" type="submit"><span class="icon"><i class="fa-solid fa-paper-plane"></i></span>Envoyer</button>
+					<div id="formMsg" style="color:#9be7ff;display:none;margin-top:6px">Message envoyé ! (simulation)</div>
+				</form>
+			</section>
+
+			<footer>© 2026 — Agronome • Agro-alimentaire</footer>
+		</main>
+	</div>
+
+	<script>
+		// DOM helpers
+		const buttons = document.querySelectorAll('.btn[data-target]');
+		const sections = document.querySelectorAll('section.content');
+
+		function hideAll(){
+			sections.forEach(s=>{s.classList.remove('show');s.setAttribute('aria-hidden','true')});
+		}
+
+		function show(id){
+			const el = document.getElementById(id);
+			if(!el) return;
+			hideAll();
+			el.classList.add('show');
+			el.setAttribute('aria-hidden','false');
+			el.scrollIntoView({behavior:'smooth',block:'start'});
+		}
+
+		buttons.forEach(btn=>{
+			btn.addEventListener('click', e=>{
+				const target = btn.getAttribute('data-target');
+				// micro feedback
+				btn.classList.add('clicked'); setTimeout(()=>btn.classList.remove('clicked'),160);
+				// if projects, inject gallery dynamically (only once)
+				if(target === 'projects') loadProjects();
+				show(target);
+			});
+		});
+
+		// Dynamically inject project cards when needed
+		function loadProjects(){
+			const gallery = document.getElementById('projectGallery');
+			if(!gallery || gallery.dataset.loaded) return;
+			const projects = [
+				{title:'Jus naturel', img:'téléchargement (3).jpg'},
+				{title:'Sirop', img:'téléchargement (1).jpg'},
+				{title:'Légumes', img:'téléchargement (2).jpg'}
+			];
+			function svgFallback(text,width=800,height=600){
+				const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 ${width} ${height}'><rect width='100%' height='100%' fill='%230b1220'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Inter,Arial,Helvetica' font-size='32'>${text}</text></svg>`;
+				return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+			}
+			projects.forEach(p=>{
+				const card = document.createElement('article');
+				card.className = 'project-card fade-in';
+
+				const overlay = document.createElement('div'); overlay.className='overlay';
+				const img = document.createElement('img'); img.alt = p.title; img.src = p.img;
+				// if remote image fails (offline or blocked), use SVG fallback
+				img.onerror = ()=>{ img.src = svgFallback(p.title); };
+				overlay.appendChild(img);
+				const hoverLabel = document.createElement('div'); hoverLabel.className='hover-label'; hoverLabel.textContent = p.title;
+				overlay.appendChild(hoverLabel);
+
+				const meta = document.createElement('div'); meta.className='meta';
+				const h3 = document.createElement('h3'); h3.className='title'; h3.textContent = p.title; meta.appendChild(h3);
+
+				card.appendChild(overlay); card.appendChild(meta);
+				gallery.appendChild(card);
+			});
+			gallery.dataset.loaded = 'true';
+			// small delay then scroll to gallery for smoother UX
+			setTimeout(()=>gallery.scrollIntoView({behavior:'smooth',block:'start'}),120);
+		}
+
+		// Contact form (simulated)
+		const form = document.getElementById('contactForm');
+		if(form){
+			form.addEventListener('submit', e=>{
+				e.preventDefault();
+				const msg = document.getElementById('formMsg');
+				msg.style.display='block';
+				form.reset();
+				setTimeout(()=>msg.style.display='none',3000);
+			});
+		}
+
+		// Page load: gentle entrance
+		window.addEventListener('load', ()=>{
+			document.querySelector('.hero').classList.add('fade-in');
+		});
+	</script>
+</body>
+</html>
+
